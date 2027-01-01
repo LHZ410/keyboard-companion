@@ -30,6 +30,8 @@ object CompanionGeometry {
 
     /**
      * Computes the square render rect aligned flush on `anchorLineY` (`keyboardPane.top`).
+     * When [horizontalFraction] (`0f..1f`) is provided, places the character freely between
+     * [dragMarginPx] on the left and `overlayWidth - dragMarginPx - sizePx` on the right.
      */
     fun computeRenderRect(
         overlayWidth: Float,
@@ -38,12 +40,20 @@ object CompanionGeometry {
         display: DisplaySpec,
         density: Float,
         scale: Float,
-        edgeMarginPx: Float
+        edgeMarginPx: Float,
+        horizontalFraction: Float? = null,
+        dragMarginPx: Float = edgeMarginPx
     ): FloatRect {
         val sizePx = display.baseSizeDp * density * scale
-        val left = when (position) {
-            CompanionAnchorPosition.TOP_LEFT -> edgeMarginPx
-            CompanionAnchorPosition.TOP_RIGHT, CompanionAnchorPosition.OFF -> overlayWidth - edgeMarginPx - sizePx
+        val left = when {
+            position == CompanionAnchorPosition.OFF -> overlayWidth - edgeMarginPx - sizePx
+            horizontalFraction != null -> {
+                val minL = dragMarginPx
+                val maxL = (overlayWidth - dragMarginPx - sizePx).coerceAtLeast(minL)
+                minL + horizontalFraction.coerceIn(0f, 1f) * (maxL - minL)
+            }
+            position == CompanionAnchorPosition.TOP_LEFT -> edgeMarginPx
+            else -> overlayWidth - edgeMarginPx - sizePx
         }
         val top = anchorLineY - display.anchorY * sizePx
         return FloatRect(
@@ -52,6 +62,22 @@ object CompanionGeometry {
             right = left + sizePx,
             bottom = top + sizePx
         )
+    }
+
+    /**
+     * Converts a desired left pixel coordinate back into a clamped `[0f, 1f]` drag fraction.
+     */
+    fun leftToHorizontalFraction(
+        leftPx: Float,
+        overlayWidth: Float,
+        sizePx: Float,
+        dragMarginPx: Float
+    ): Float {
+        val minL = dragMarginPx
+        val maxL = (overlayWidth - dragMarginPx - sizePx).coerceAtLeast(minL)
+        val span = maxL - minL
+        if (span <= 0.001f) return 0.5f
+        return ((leftPx - minL) / span).coerceIn(0f, 1f)
     }
 
     /**

@@ -165,4 +165,44 @@ class CompanionSimulationTest {
         // Straight left (-X) => +90° rotation from +Y neutral
         assertEquals(90f, CompanionGeometry.computeHandRotationDeg(-100f, 0f), 0.01f)
     }
+
+    @Test
+    fun dragFractionMapsLeftToRightAndClamps() {
+        val display = DisplaySpec(baseSizeDp = 68f, anchorY = 0.80f)
+        val center = CompanionGeometry.computeRenderRect(
+            overlayWidth = 1000f,
+            anchorLineY = 400f,
+            position = CompanionAnchorPosition.TOP_RIGHT,
+            display = display,
+            density = 2f,
+            scale = 1f,
+            edgeMarginPx = 48f,
+            horizontalFraction = 0.5f,
+            dragMarginPx = 0f
+        )
+        assertEquals(500f, center.centerX, 0.01f)
+
+        val clampedLeft = CompanionGeometry.computeRenderRect(
+            overlayWidth = 1000f,
+            anchorLineY = 400f,
+            position = CompanionAnchorPosition.TOP_RIGHT,
+            display = display,
+            density = 2f,
+            scale = 1f,
+            edgeMarginPx = 48f,
+            horizontalFraction = -0.3f,
+            dragMarginPx = 10f
+        )
+        assertEquals(10f, clampedLeft.left, 0.01f)
+
+        val frac = CompanionGeometry.leftToHorizontalFraction(
+            leftPx = 432f,
+            overlayWidth = 1000f,
+            sizePx = 136f,
+            dragMarginPx = 0f
+        )
+        assertEquals(0.5f, frac, 0.001f)
+        assertEquals(0f, CompanionGeometry.leftToHorizontalFraction(-50f, 1000f, 136f, 0f), 0.001f)
+        assertEquals(1f, CompanionGeometry.leftToHorizontalFraction(1200f, 1000f, 136f, 0f), 0.001f)
+    }
 }

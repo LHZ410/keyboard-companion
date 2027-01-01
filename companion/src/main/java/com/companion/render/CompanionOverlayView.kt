@@ -48,11 +48,24 @@ class CompanionOverlayView @JvmOverloads constructor(
     private var pack: LoadedCharacterPack? = null
 
     private var anchorPosition: CompanionAnchorPosition = CompanionAnchorPosition.TOP_RIGHT
+    private var horizontalFraction: Float? = null
     private var anchorLineY: Float = 0f
     private var edgeMarginPx: Float = dp(6f)
+    private var dragMarginPx: Float? = null
     private var charScale: Float = 1f
     private var isDarkMode: Boolean = false
     private var isContentSuppressed: Boolean = false
+    private var isDraggable: Boolean = true
+
+    /** Invoked on ACTION_UP after the user drags the character horizontally (`0f..1f`). */
+    var onPositionChanged: ((xFraction: Float) -> Unit)? = null
+
+    // Touch-drag state (strictly limited to the character body above anchorLineY)
+    private val touchSlop: Float = android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private var isPointerInCharacter = false
+    private var isDragging = false
+    private var dragDownX = 0f
+    private var dragStartLeft = 0f
 
     // Cached render rect updated on layout/anchor changes (zero allocations in onDraw)
     private val renderRect = RectF()
@@ -141,7 +154,77 @@ class CompanionOverlayView @JvmOverloads constructor(
         setWillNotDraw(false)
     }
 
-    override fun onTouchEvent(event: MotionEvent?): Boolean = false
+    override fun onTouchEvent(event: MotionEvent?): Boolean {
+        if (event == null || !shouldRender() || !isDraggable || width <= 0 || renderRect.width() <= 0f) {
+            return false
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!isInsideDragHitBox(event.x, event.y)) {
+                    isPointerInCharacter = false
+                    isDragging = false
+                    return false
+                }
+                isPointerInCharacter = true
+                isDragging = false
+                dragDownX = event.x
+                dragStartLeft = renderRect.left
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!isPointerInCharacter) return false
+                val dx = event.x - dragDownX
+                if (!isDragging && abs(dx) > touchSlop) {
+                    isDragging = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    sim.leftArm.reset()
+                    sim.rightArm.reset()
+                    sim.syncRestPositionsIfIdle()
+                }
+                if (isDragging) {
+                    val margin = effectiveDragMarginPx()
+                    val frac = CompanionGeometry.leftToHorizontalFraction(
+                        leftPx = dragStartLeft + dx,
+                        overlayWidth = width.toFloat(),
+                        sizePx = renderRect.width(),
+                        dragMarginPx = margin
+                    )
+                    horizontalFraction = frac
+                    recomputeGeometry()
+                    invalidate()
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (!isPointerInCharacter) return false
+                val wasDragging = isDragging
+                val finalFrac = horizontalFraction
+                isPointerInCharacter = false
+                isDragging = false
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (wasDragging) {
+                    invalidate()
+                    if (finalFrac != null) {
+                        onPositionChanged?.invoke(finalFrac)
+                    }
+                }
+                return true
+            }
+            else -> return isPointerInCharacter
+        }
+    }
+
+    private fun isInsideDragHitBox(x: Float, y: Float): Boolean {
+        val insetX = renderRect.width() * 0.14f
+        val left = renderRect.left + insetX
+        val right = renderRect.right - insetX
+        val top = renderRect.top + renderRect.height() * 0.04f
+        // Stop strictly at anchorLineY so taps on the top key row always pass through
+        val bottom = anchorLineY
+        return x in left..right && y in top..bottom
+    }
+
+    private fun effectiveDragMarginPx(): Float = dragMarginPx ?: edgeMarginPx
 
     /**
      * Crucial Android IME fix: default `View.getDefaultSize()` returns the full `AT_MOST` size
@@ -185,6 +268,8 @@ class CompanionOverlayView @JvmOverloads constructor(
         if (anchorPosition == position) return
         anchorPosition = position
         if (position == CompanionAnchorPosition.OFF) {
+            isPointerInCharacter = false
+            isDragging = false
             sim.clearTransientState()
             stopLoop()
         }
@@ -194,6 +279,37 @@ class CompanionOverlayView @JvmOverloads constructor(
     }
 
     fun getAnchorPosition(): CompanionAnchorPosition = anchorPosition
+
+    /**
+     * Sets a custom horizontal position (`0f` = left edge, `1f` = right edge),
+     * or `null` to snap back to the preset [anchorPosition] (`TOP_LEFT` / `TOP_RIGHT`).
+     */
+    fun setHorizontalFraction(fraction: Float?) {
+        val clamped = fraction?.coerceIn(0f, 1f)
+        if (horizontalFraction == clamped) return
+        if (horizontalFraction != null && clamped != null && abs(horizontalFraction!! - clamped) <= 0.001f) return
+        horizontalFraction = clamped
+        recomputeGeometry()
+        invalidate()
+    }
+
+    fun getHorizontalFraction(): Float? = horizontalFraction
+
+    fun setDragBoundsMarginPx(marginPx: Float?) {
+        dragMarginPx = marginPx
+        recomputeGeometry()
+        invalidate()
+    }
+
+    fun setDraggable(enabled: Boolean) {
+        if (isDraggable == enabled) return
+        isDraggable = enabled
+        if (!enabled) {
+            isPointerInCharacter = false
+            isDragging = false
+            invalidate()
+        }
+    }
 
     fun setAnchorLineY(yPx: Float) {
         if (abs(anchorLineY - yPx) <= 0.5f) return
@@ -241,6 +357,8 @@ class CompanionOverlayView @JvmOverloads constructor(
         if (isContentSuppressed == suppressed) return
         isContentSuppressed = suppressed
         if (suppressed) {
+            isPointerInCharacter = false
+            isDragging = false
             sim.clearTransientState()
             stopLoop()
             mainHandler.removeCallbacks(idleBlinkRunnable)
@@ -316,7 +434,9 @@ class CompanionOverlayView @JvmOverloads constructor(
             display = m.display,
             density = density,
             scale = charScale,
-            edgeMarginPx = edgeMarginPx
+            edgeMarginPx = edgeMarginPx,
+            horizontalFraction = horizontalFraction,
+            dragMarginPx = effectiveDragMarginPx()
         )
         renderRect.set(rect.left, rect.top, rect.right, rect.bottom)
 
@@ -367,6 +487,13 @@ class CompanionOverlayView @JvmOverloads constructor(
 
         // Layer 2: Combo popup (×30 / ×50 / ×100)
         drawComboPopup(canvas, loaded)
+
+        // Subtle tactile lift while the user drags the character along the keyboard edge
+        val lift = if (isDragging) 1.06f else 1f
+        if (isDragging) {
+            canvas.save()
+            canvas.scale(lift, lift, renderRect.centerX(), anchorLineY)
+        }
 
         val expr = sim.expression
         val isShy = sim.isPasswordMode || expr == CompanionExpression.PASSWORD_SHY
@@ -446,6 +573,10 @@ class CompanionOverlayView @JvmOverloads constructor(
 
         // Layer 9: Fast-typing sweat drops
         drawSweatDrops(canvas, loaded)
+
+        if (isDragging) {
+            canvas.restore()
+        }
     }
 
     private fun drawTrackedPupil(
@@ -685,8 +816,9 @@ class CompanionOverlayView @JvmOverloads constructor(
         val t = (popup.ageMs / popup.lifeMs).coerceIn(0f, 1f)
         val s = renderRect.width()
         val ca = loaded.manifest.anchors.comboAnchor
-        // Flip combo side toward center when anchored on TOP_LEFT so text never clips off-screen
-        val normX = if (anchorPosition == CompanionAnchorPosition.TOP_LEFT) (1f - ca.x) else ca.x
+        // Flip combo side toward keyboard center based on live horizontal position
+        val onLeftHalf = renderRect.centerX() < width * 0.5f
+        val normX = if (onLeftHalf) (1f - ca.x) else ca.x
         val baseX = renderRect.left + normX * s
         val baseY = renderRect.top + ca.y * s - dp(12f) * t
 
