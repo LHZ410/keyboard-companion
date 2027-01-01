@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "template_placeholder",
+  "name": "示例占位角色",
+  "author": "keyboard-companion",
+  "version": "1.0.0",
+  "canvasSize": 512,
+  "display": {
+    "baseSizeDp": 68,
+    "anchorY": 0.8,
+    "defaultDarkOutlineColor": "#DCE4F5",
+    "supportsDarkOutlineBoost": false
+  },
+  "layers": {
+    "body": "body.webp",
+    "eyeWhite": "eye_white.webp",
+    "pupilLeft": "pupil_l.webp",
+    "pupilRight": "pupil_r.webp",
+    "exprBlink": "expr_blink.webp",
+    "exprAngry": "expr_angry.webp",
+    "exprShy": "expr_shy.webp",
+    "handLeft": "hand_l.webp",
+    "handRight": "hand_r.webp",
+    "particle": "particle.webp"
+  },
+  "anchors": {
+    "eyeLeft": {
+      "x": 0.38,
+      "y": 0.49,
+      "maxShiftX": 0.024,
+      "maxShiftY": 0.02,
+      "clipRx": 0.068,
+      "clipRy": 0.072
+    },
+    "eyeRight": {
+      "x": 0.62,
+      "y": 0.49,
+      "maxShiftX": 0.024,
+      "maxShiftY": 0.02,
+      "clipRx": 0.068,
+      "clipRy": 0.072
+    },
+    "shoulderLeft": {
+      "x": 0.34,
+      "y": 0.72
+    },
+    "shoulderRight": {
+      "x": 0.66,
+      "y": 0.72
+    },
+    "handRestLeft": {
+      "x": 0.34,
+      "y": 0.86,
+      "pivotX": 0.34,
+      "pivotY": 0.83,
+      "drawSizeScale": 1.0
+    },
+    "handRestRight": {
+      "x": 0.66,
+      "y": 0.86,
+      "pivotX": 0.66,
+      "pivotY": 0.83,
+      "drawSizeScale": 1.0
+    },
+    "sweatOriginLeft": {
+      "x": 0.19,
+      "y": 0.35
+    },
+    "sweatOriginRight": {
+      "x": 0.81,
+      "y": 0.35
+    },
+    "comboAnchor": {
+      "x": 0.1,
+      "y": 0.24
+    }
+  },
+  "arm": {
+    "leftColor": "#FFE8DA",
+    "rightColor": "#FFE8DA",
+    "leftSleeveColor": "#F6F8FE",
+    "rightSleeveColor": "#F6F8FE",
+    "outlineColor": "#3A2C34",
+    "strokeDp": 7.0,
+    "outlineWidthDp": 1.4,
+    "restLengthDp": 24.0
+  },
+  "particles": {
+    "primaryTint": "#FFD056",
+    "secondaryTint": "#8AB4FF",
+    "sizeDp": 14.0,
+    "useOriginalColors": true
+  },
+  "expressions": {
+    "hideBaseEyesOnBlink": true,
+    "hideBaseEyesOnAngry": true,
+    "hideBaseEyesOnShy": false,
+    "hideArmsOnShy": true
+  }
+}
