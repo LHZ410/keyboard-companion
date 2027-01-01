@@ -29,6 +29,7 @@ class LoadedCharacterPack(
     val exprBlink: Bitmap? = null,
     val exprAngry: Bitmap? = null,
     val exprShy: Bitmap? = null,
+    val foreground: Bitmap? = null,
     val handLeft: Bitmap? = null,
     val handRight: Bitmap? = null,
     val handLeftSprite: HandSprite? = null,
@@ -41,6 +42,7 @@ class LoadedCharacterPack(
     val hasBlinkOverlay: Boolean get() = exprBlink != null
     val hasAngryOverlay: Boolean get() = exprAngry != null
     val hasShyOverlay: Boolean get() = exprShy != null
+    val hasForeground: Boolean get() = foreground != null
     val hasHandSprites: Boolean get() = handLeftSprite != null || handRightSprite != null
     val hasParticleSprite: Boolean get() = particle != null
 
@@ -52,7 +54,7 @@ class LoadedCharacterPack(
         val unique = HashSet<Bitmap>()
         listOfNotNull(
             body, eyeWhite, pupilLeft, pupilRight,
-            exprBlink, exprAngry, exprShy,
+            exprBlink, exprAngry, exprShy, foreground,
             handLeft, handRight,
             handLeftSprite?.bitmap, handRightSprite?.bitmap,
             particle
@@ -70,7 +72,7 @@ class LoadedCharacterPack(
         val unique = HashSet<Bitmap>()
         listOfNotNull(
             body, eyeWhite, pupilLeft, pupilRight,
-            exprBlink, exprAngry, exprShy,
+            exprBlink, exprAngry, exprShy, foreground,
             handLeft, handRight,
             handLeftSprite?.bitmap, handRightSprite?.bitmap,
             particle

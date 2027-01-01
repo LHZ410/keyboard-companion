@@ -40,6 +40,7 @@ class DirectoryPackLoader(
         val exprBlink = manifest.layers.exprBlink?.let { decodeFile(packDir, it) }
         val exprAngry = manifest.layers.exprAngry?.let { decodeFile(packDir, it) }
         val exprShy = manifest.layers.exprShy?.let { decodeFile(packDir, it) }
+        val foreground = manifest.layers.foreground?.let { decodeFile(packDir, it) }
         val handLeft = manifest.layers.handLeft?.let { decodeFile(packDir, it) }
         val handRight = manifest.layers.handRight?.let { decodeFile(packDir, it) }
         val particle = manifest.layers.particle?.let { decodeFile(packDir, it) }
@@ -56,6 +57,7 @@ class DirectoryPackLoader(
             exprBlink = exprBlink,
             exprAngry = exprAngry,
             exprShy = exprShy,
+            foreground = foreground,
             handLeft = handLeft,
             handRight = handRight,
             handLeftSprite = handLeftSprite,

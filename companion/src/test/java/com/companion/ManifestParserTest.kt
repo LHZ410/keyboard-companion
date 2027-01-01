@@ -117,4 +117,14 @@ class ManifestParserTest {
         assertEquals(0x80AABBCC.toInt(), m.arm.rightColor)
         assertEquals(0xFF3A2C34.toInt(), m.arm.outlineColor)
     }
+
+    @Test
+    fun parsesOptionalForegroundLayerAndValidatesSafety() {
+        val valid = """{"schemaVersion":1,"id":"glasses","name":"Glasses","layers":{"body":"body.webp","foreground":"foreground.webp"}}"""
+        val m = (ManifestParser.parse(valid) as ManifestParseResult.Success).manifest
+        assertEquals("foreground.webp", m.layers.foreground)
+
+        val unsafe = """{"schemaVersion":1,"id":"glasses","name":"Bad","layers":{"body":"body.webp","foreground":"../glasses.webp"}}"""
+        assertTrue(ManifestParser.parse(unsafe) is ManifestParseResult.Error)
+    }
 }

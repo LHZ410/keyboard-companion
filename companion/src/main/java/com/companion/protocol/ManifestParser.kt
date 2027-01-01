@@ -75,6 +75,7 @@ object ManifestParser {
                 exprBlink = optSafeFile("exprBlink").getOrThrow(),
                 exprAngry = optSafeFile("exprAngry").getOrThrow(),
                 exprShy = optSafeFile("exprShy").getOrThrow(),
+                foreground = optSafeFile("foreground").getOrThrow(),
                 handLeft = optSafeFile("handLeft").getOrThrow(),
                 handRight = optSafeFile("handRight").getOrThrow(),
                 particle = optSafeFile("particle").getOrThrow()

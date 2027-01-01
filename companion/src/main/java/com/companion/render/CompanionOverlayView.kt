@@ -390,7 +390,7 @@ class CompanionOverlayView @JvmOverloads constructor(
             drawTrackedPupil(canvas, loaded.pupilRight, loaded.manifest.anchors.eyeRight)
         }
 
-        // Layer 7: Expression overlays with graceful procedural fallbacks
+        // Layer 7a: Blink / Angry expressions (underneath foreground accessories like eyeglasses)
         when (expr) {
             CompanionExpression.BLINK -> {
                 if (loaded.exprBlink != null && !loaded.exprBlink.isRecycled) {
@@ -406,14 +406,21 @@ class CompanionOverlayView @JvmOverloads constructor(
                     drawFallbackAngryBrows(canvas, loaded)
                 }
             }
-            CompanionExpression.PASSWORD_SHY -> {
-                if (loaded.exprShy != null && !loaded.exprShy.isRecycled) {
-                    canvas.drawBitmap(loaded.exprShy, null, renderRect, bitmapPaint)
-                } else {
-                    drawFallbackShyArms(canvas, loaded)
-                }
+            else -> {}
+        }
+
+        // Layer 7b: Optional foreground layer (e.g., round eyeglasses worn over tracked eyes)
+        if (loaded.foreground != null && !loaded.foreground.isRecycled) {
+            canvas.drawBitmap(loaded.foreground, null, renderRect, bitmapPaint)
+        }
+
+        // Layer 7c: Password shy overlay (hands cover OUTSIDE eyeglasses)
+        if (expr == CompanionExpression.PASSWORD_SHY) {
+            if (loaded.exprShy != null && !loaded.exprShy.isRecycled) {
+                canvas.drawBitmap(loaded.exprShy, null, renderRect, bitmapPaint)
+            } else {
+                drawFallbackShyArms(canvas, loaded)
             }
-            CompanionExpression.NORMAL -> {}
         }
 
         // Layer 8: Active rotated hand sprites at Bezier tips

@@ -47,6 +47,7 @@ class AssetPackLoader(
         val exprBlink = manifest.layers.exprBlink?.let { decodeAsset("$dir/$it") }
         val exprAngry = manifest.layers.exprAngry?.let { decodeAsset("$dir/$it") }
         val exprShy = manifest.layers.exprShy?.let { decodeAsset("$dir/$it") }
+        val foreground = manifest.layers.foreground?.let { decodeAsset("$dir/$it") }
         val handLeft = manifest.layers.handLeft?.let { decodeAsset("$dir/$it") }
         val handRight = manifest.layers.handRight?.let { decodeAsset("$dir/$it") }
         val particle = manifest.layers.particle?.let { decodeAsset("$dir/$it") }
@@ -63,6 +64,7 @@ class AssetPackLoader(
             exprBlink = exprBlink,
             exprAngry = exprAngry,
             exprShy = exprShy,
+            foreground = foreground,
             handLeft = handLeft,
             handRight = handRight,
             handLeftSprite = handLeftSprite,

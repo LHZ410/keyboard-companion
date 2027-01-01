@@ -41,6 +41,7 @@ data class LayerSpec(
     val exprBlink: String? = null,
     val exprAngry: String? = null,
     val exprShy: String? = null,
+    val foreground: String? = null,
     val handLeft: String? = null,
     val handRight: String? = null,
     val particle: String? = null

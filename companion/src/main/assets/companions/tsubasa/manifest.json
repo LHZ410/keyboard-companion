@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "tsubasa",
+  "name": "翼",
+  "author": "LHZ410 / keyboard-companion",
+  "version": "1.0.0",
+  "canvasSize": 512,
+  "display": {
+    "baseSizeDp": 72,
+    "anchorY": 0.8,
+    "defaultDarkOutlineColor": "#F2DFC8",
+    "supportsDarkOutlineBoost": false
+  },
+  "layers": {
+    "body": "body.webp",
+    "eyeWhite": "eye_white.webp",
+    "pupilLeft": "pupil_l.webp",
+    "pupilRight": "pupil_r.webp",
+    "exprBlink": "expr_blink.webp",
+    "exprAngry": "expr_angry.webp",
+    "exprShy": "expr_shy.webp",
+    "foreground": "foreground.webp",
+    "handLeft": "hand_l.webp",
+    "handRight": "hand_r.webp",
+    "particle": "particle.webp"
+  },
+  "anchors": {
+    "eyeLeft": {
+      "x": 0.4029,
+      "y": 0.4109,
+      "maxShiftX": 0.015,
+      "maxShiftY": 0.012,
+      "clipRx": 0.0538,
+      "clipRy": 0.0434
+    },
+    "eyeRight": {
+      "x": 0.5971,
+      "y": 0.4109,
+      "maxShiftX": 0.015,
+      "maxShiftY": 0.012,
+      "clipRx": 0.0538,
+      "clipRy": 0.0434
+    },
+    "shoulderLeft": {
+      "x": 0.3136,
+      "y": 0.7248
+    },
+    "shoulderRight": {
+      "x": 0.6864,
+      "y": 0.7248
+    },
+    "handRestLeft": {
+      "x": 0.3136,
+      "y": 0.87,
+      "pivotX": 0.3136,
+      "pivotY": 0.835,
+      "drawSizeScale": 1.0
+    },
+    "handRestRight": {
+      "x": 0.6864,
+      "y": 0.87,
+      "pivotX": 0.6864,
+      "pivotY": 0.835,
+      "drawSizeScale": 1.0
+    },
+    "sweatOriginLeft": {
+      "x": 0.2226,
+      "y": 0.2653
+    },
+    "sweatOriginRight": {
+      "x": 0.7774,
+      "y": 0.2653
+    },
+    "comboAnchor": {
+      "x": 0.14,
+      "y": 0.22
+    }
+  },
+  "arm": {
+    "leftColor": "#7C4728",
+    "rightColor": "#7C4728",
+    "leftSleeveColor": "#7C4728",
+    "rightSleeveColor": "#7C4728",
+    "outlineColor": "#3A241A",
+    "strokeDp": 7.6,
+    "outlineWidthDp": 1.4,
+    "restLengthDp": 24.0
+  },
+  "particles": {
+    "primaryTint": "#FFF7E2",
+    "secondaryTint": "#F5D06A",
+    "sizeDp": 18.0,
+    "useOriginalColors": true
+  },
+  "expressions": {
+    "hideBaseEyesOnBlink": true,
+    "hideBaseEyesOnAngry": true,
+    "hideBaseEyesOnShy": false,
+    "hideArmsOnShy": true
+  }
+}
