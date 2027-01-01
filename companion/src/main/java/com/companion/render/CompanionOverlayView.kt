@@ -143,6 +143,21 @@ class CompanionOverlayView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent?): Boolean = false
 
+    /**
+     * Crucial Android IME fix: default `View.getDefaultSize()` returns the full `AT_MOST` size
+     * (entire screen height) when placed inside a `wrap_content` IME root `FrameLayout`.
+     * Never let a transparent overlay expand its parent window beyond the keyboard height.
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(heightMeasureSpec)
+        } else {
+            suggestedMinimumHeight
+        }
+        setMeasuredDimension(w, h)
+    }
+
     fun setPack(newPack: LoadedCharacterPack?) {
         pack = newPack
         if (newPack != null) {
